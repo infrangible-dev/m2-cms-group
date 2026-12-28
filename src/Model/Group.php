@@ -2,22 +2,29 @@
 
 declare(strict_types=1);
 
+/**
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
 namespace Infrangible\CmsGroup\Model;
 
+use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Model\AbstractModel;
 
 /**
- * @author      Andreas Knollmann
- * @copyright   Copyright (c) 2014-2024 Softwareentwicklung Andreas Knollmann
- * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ * A group of CMS pages and blocks.
  */
-class Group
-    extends AbstractModel
+class Group extends AbstractModel
 {
     /**
+     * Sets the resource model.
+     *
      * @return void
+     * @throws LocalizedException
      */
-    public function _construct()
+    protected function _construct(): void
     {
         $this->_init(ResourceModel\Group::class);
     }

@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+
+<!--
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+-->
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="cms_group" resource="default" engine="innodb" comment="Groups of CMS Pages and Blocks">
+        <column xsi:type="smallint" name="group_id" unsigned="true" nullable="false" identity="true" comment="Group ID"/>
+        <column xsi:type="varchar" name="name" nullable="false" length="255" comment="Name"/>
+        <column xsi:type="smallint" name="system" unsigned="true" nullable="false" identity="false" default="0" comment="Is Built-in"/>
+        <column xsi:type="datetime" name="created_at" on_update="false" nullable="false" comment="Created At"/>
+        <column xsi:type="datetime" name="updated_at" on_update="false" nullable="false" comment="Updated At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="group_id"/>
+        </constraint>
+    </table>
+    <table name="cms_block" resource="default">
+        <column xsi:type="smallint" name="group_id" unsigned="true" nullable="true" identity="false" comment="ID of the Group"/>
+        <constraint xsi:type="foreign" referenceId="CMS_BLOCK_GROUP_ID_CMS_GROUP_GROUP_ID" table="cms_block" column="group_id" referenceTable="cms_group" referenceColumn="group_id" onDelete="SET NULL"/>
+        <index referenceId="CMS_BLOCK_GROUP_ID" indexType="btree">
+            <column name="group_id"/>
+        </index>
+    </table>
+    <table name="cms_page" resource="default">
+        <column xsi:type="smallint" name="group_id" unsigned="true" nullable="true" identity="false" comment="ID of the Group"/>
+        <constraint xsi:type="foreign" referenceId="CMS_PAGE_GROUP_ID_CMS_GROUP_GROUP_ID" table="cms_page" column="group_id" referenceTable="cms_group" referenceColumn="group_id" onDelete="SET NULL"/>
+        <index referenceId="CMS_PAGE_GROUP_ID" indexType="btree">
+            <column name="group_id"/>
+        </index>
+    </table>
+</schema>

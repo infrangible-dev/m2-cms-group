@@ -1,0 +1,36 @@
+{
+    "cms_group": {
+        "column": {
+            "group_id": true,
+            "name": true,
+            "system": true,
+            "created_at": true,
+            "updated_at": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "cms_block": {
+        "column": {
+            "group_id": true
+        },
+        "index": {
+            "CMS_BLOCK_GROUP_ID": true
+        },
+        "constraint": {
+            "CMS_BLOCK_GROUP_ID_CMS_GROUP_GROUP_ID": true
+        }
+    },
+    "cms_page": {
+        "column": {
+            "group_id": true
+        },
+        "index": {
+            "CMS_PAGE_GROUP_ID": true
+        },
+        "constraint": {
+            "CMS_PAGE_GROUP_ID_CMS_GROUP_GROUP_ID": true
+        }
+    }
+}

@@ -2,72 +2,53 @@
 
 declare(strict_types=1);
 
+/**
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
 namespace Infrangible\CmsGroup\Model\Config\Source;
 
-use Infrangible\CmsGroup\Model\ResourceModel\Group\CollectionFactory;
-use Magento\Framework\Data\Collection;
+use Infrangible\CmsGroup\Model\Groups;
 use Magento\Framework\Data\OptionSourceInterface;
 
 /**
- * @author      Andreas Knollmann
- * @copyright   Copyright (c) 2014-2024 Softwareentwicklung Andreas Knollmann
- * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ * Options of the groups.
  */
-class Group
-    implements OptionSourceInterface
+class Group implements OptionSourceInterface
 {
-    /** @var CollectionFactory */
-    protected $collectionFactory;
-
     /**
-     * @param CollectionFactory $collectionFactory
+     * @param Groups $groups
      */
-    public function __construct(CollectionFactory $collectionFactory)
+    public function __construct(protected Groups $groups)
     {
-        $this->collectionFactory = $collectionFactory;
     }
 
     /**
-     * @return array
+     * Returns the options as value => label.
+     *
+     * @return array<int, string>
      */
     public function toArray(): array
     {
-        $collection = $this->collectionFactory->create();
-
-        $collection->addOrder('system');
-        $collection->addOrder('name', Collection::SORT_ORDER_ASC);
-
-        $data = [];
-
-        /** @var \Infrangible\CmsGroup\Model\Group $group */
-        foreach ($collection as $group) {
-            $name = $group->getData('name');
-
-            $data[$group->getId()] = $group->getData('system') ? __($name) : $name;
-        }
-
-        return $data;
+        return $this->groups->getNames();
     }
 
     /**
+     * Returns the options for a select field.
+     *
      * @return array
+     * @phpstan-return array<int, array{value: string, label: string}>
      */
     public function toOptionArray(): array
     {
-        $collection = $this->collectionFactory->create();
+        $options = [];
 
-        $collection->addOrder('system');
-        $collection->addOrder('name', Collection::SORT_ORDER_ASC);
-
-        $data = [];
-
-        /** @var \Infrangible\CmsGroup\Model\Group $group */
-        foreach ($collection as $group) {
-            $name = $group->getData('name');
-
-            $data[] = ['value' => $group->getId(), 'label' => $group->getData('system') ? __($name) : $name];
+        foreach ($this->groups->getNames() as $groupId => $name) {
+            $options[] = ['value' => (string)$groupId, 'label' => $name];
         }
 
-        return $data;
+        return $options;
     }
 }

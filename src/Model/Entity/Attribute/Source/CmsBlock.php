@@ -2,88 +2,42 @@
 
 declare(strict_types=1);
 
+/**
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
 namespace Infrangible\CmsGroup\Model\Entity\Attribute\Source;
 
-use Infrangible\CmsGroup\Model\Group;
-use Magento\Cms\Model\Block;
-use Magento\Cms\Model\ResourceModel\Block\CollectionFactory;
+use Infrangible\CmsGroup\Model\GroupedOptions;
 use Magento\Eav\Model\Entity\Attribute\Source\AbstractSource;
 
 /**
- * @author      Andreas Knollmann
- * @copyright   Copyright (c) 2014-2024 Softwareentwicklung Andreas Knollmann
- * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ * Source model for attributes with a CMS block; the blocks are arranged by group.
  */
-class CmsBlock
-    extends AbstractSource
+class CmsBlock extends AbstractSource
 {
-    /** @var CollectionFactory */
-    protected $blockCollectionFactory;
-
-    /** @var \Infrangible\CmsGroup\Model\ResourceModel\Group\CollectionFactory */
-    protected $groupCollectionFactory;
-
-    public function __construct(
-        CollectionFactory $blockCollectionFactory,
-        \Infrangible\CmsGroup\Model\ResourceModel\Group\CollectionFactory $groupCollectionFactory
-    ) {
-        $this->blockCollectionFactory = $blockCollectionFactory;
-        $this->groupCollectionFactory = $groupCollectionFactory;
+    /**
+     * @param GroupedOptions $groupedOptions
+     */
+    public function __construct(protected GroupedOptions $groupedOptions)
+    {
     }
 
     /**
-     * @return array|null
+     * Returns the blocks after an empty entry.
+     *
+     * @return array
+     * @phpstan-return array<int, array<string, mixed>>
      */
-    public function getAllOptions(): ?array
+    public function getAllOptions(): array
     {
-        if (!$this->_options) {
-            $groupCollection = $this->groupCollectionFactory->create();
-
-            $groupData = [];
-
-            /** @var Group $group */
-            foreach ($groupCollection as $group) {
-                $id = $group->getId();
-                $name = $group->getData('name');
-                $system = $group->getData('system');
-
-                $groupData[$id] = $system ? __($name)->render() : $name;
-            }
-
-            $blockCollection = $this->blockCollectionFactory->create();
-
-            $blockData = [];
-
-            /** @var Block $block */
-            foreach ($blockCollection as $block) {
-                $id = $block->getId();
-                $title = $block->getTitle();
-                $groupId = $block->getData('group_id');
-
-                $blockData[$groupData[$groupId]][$id] = $title;
-            }
-
-            ksort($blockData, SORT_STRING);
-
+        if (! $this->_options) {
             $this->_options = [
-                [
-                    'value' => '',
-                    'label' => __('Please select a static block.')
-                ]
+                ['value' => '', 'label' => __('Please select a static block.')],
+                ...$this->groupedOptions->getBlocks()
             ];
-
-            foreach ($blockData as $groupName => $groupBlockData) {
-                $blockResult = [];
-
-                foreach ($groupBlockData as $blockId => $blockTitle) {
-                    $blockResult[] = ['value' => $blockId, 'label' => $blockTitle];
-                }
-
-                $this->_options[] = [
-                    'value' => $blockResult,
-                    'label' => $groupName
-                ];
-            }
         }
 
         return $this->_options;

@@ -2,23 +2,32 @@
 
 declare(strict_types=1);
 
-namespace Infrangible\CmsGroup\Block\Adminhtml\Group;
-
 /**
  * @author      Andreas Knollmann
- * @copyright   Copyright (c) 2014-2024 Softwareentwicklung Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
  * @license     http://www.opensource.org/licenses/mit-license.php MIT
  */
-class Form
-    extends \Infrangible\BackendWidget\Block\Form
+
+namespace Infrangible\CmsGroup\Block\Adminhtml\Group;
+
+use Magento\Framework\Data\Form as DataForm;
+
+/**
+ * Form of a group.
+ */
+class Form extends \Infrangible\BackendWidget\Block\Form
 {
     /**
-     * @param \Magento\Framework\Data\Form $form
+     * Adds the fields.
+     *
+     * @param DataForm $form
+     *
+     * @return void
      */
-    protected function prepareFields(\Magento\Framework\Data\Form $form)
+    protected function prepareFields(DataForm $form): void
     {
         $fieldSet = $form->addFieldset('General', ['legend' => __('General')]);
 
-        $this->addTextField($fieldSet, 'name', __('Name')->render());
+        $this->addTextField($fieldSet, 'name', (string)__('Name'), true);
     }
 }

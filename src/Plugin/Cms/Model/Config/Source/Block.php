@@ -2,87 +2,41 @@
 
 declare(strict_types=1);
 
-namespace Infrangible\CmsGroup\Plugin\Cms\Model\Config\Source;
-
-use Infrangible\CmsGroup\Model\Group;
-use Magento\Cms\Model\ResourceModel\Block\CollectionFactory;
-
 /**
  * @author      Andreas Knollmann
- * @copyright   Copyright (c) 2014-2024 Softwareentwicklung Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
  * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
+namespace Infrangible\CmsGroup\Plugin\Cms\Model\Config\Source;
+
+use Infrangible\CmsGroup\Model\GroupedOptions;
+use Magento\Cms\Model\Config\Source\Block as Subject;
+
+/**
+ * Arranges the CMS blocks in the configuration by group.
  */
 class Block
 {
-    /** @var CollectionFactory */
-    protected $blockCollectionFactory;
-
-    /** @var \Infrangible\CmsGroup\Model\ResourceModel\Group\CollectionFactory */
-    protected $groupCollectionFactory;
-
     /**
-     * @param CollectionFactory                                                 $blockCollectionFactory
-     * @param \Infrangible\CmsGroup\Model\ResourceModel\Group\CollectionFactory $groupCollectionFactory
+     * @param GroupedOptions $groupedOptions
      */
-    public function __construct(
-        CollectionFactory $blockCollectionFactory,
-        \Infrangible\CmsGroup\Model\ResourceModel\Group\CollectionFactory $groupCollectionFactory
-    ) {
-        $this->blockCollectionFactory = $blockCollectionFactory;
-        $this->groupCollectionFactory = $groupCollectionFactory;
+    public function __construct(protected GroupedOptions $groupedOptions)
+    {
     }
 
     /**
-     * @param \Magento\Cms\Model\Config\Source\Block $subject
+     * Replaces the list by the one with groups.
+     *
+     * @param Subject $subject
      *
      * @return array
+     * @phpstan-return array<int, array<string, mixed>>
+     *
      * @noinspection PhpUnusedParameterInspection
      */
-    public function aroundToOptionArray(\Magento\Cms\Model\Config\Source\Block $subject): array
+    public function aroundToOptionArray(Subject $subject): array
     {
-        $groupCollection = $this->groupCollectionFactory->create();
-
-        $groupData = [];
-
-        /** @var Group $group */
-        foreach ($groupCollection as $group) {
-            $id = $group->getId();
-            $name = $group->getData('name');
-            $system = $group->getData('system');
-
-            $groupData[$id] = $system ? __($name)->render() : $name;
-        }
-
-        $blockCollection = $this->blockCollectionFactory->create();
-
-        $blockData = [];
-
-        /** @var \Magento\Cms\Model\Block $block */
-        foreach ($blockCollection as $block) {
-            $id = $block->getId();
-            $title = $block->getTitle();
-            $groupId = $block->getData('group_id');
-
-            $blockData[$groupData[$groupId]][$id] = $title;
-        }
-
-        ksort($blockData, SORT_STRING);
-
-        $result = [];
-
-        foreach ($blockData as $groupName => $groupBlockData) {
-            $blockResult = [];
-
-            foreach ($groupBlockData as $blockId => $blockTitle) {
-                $blockResult[] = ['value' => $blockId, 'label' => $blockTitle];
-            }
-
-            $result[] = [
-                'value' => $blockResult,
-                'label' => $groupName
-            ];
-        }
-
-        return $result;
+        return $this->groupedOptions->getBlocks();
     }
 }
